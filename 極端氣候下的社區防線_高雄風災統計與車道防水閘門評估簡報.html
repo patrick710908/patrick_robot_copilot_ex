@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>極端氣候下的社區防線：高雄近年風災統計與地下室車道防水閘門評估</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060e1f;
+      --bg-card: rgba(15, 29, 58, 0.78);
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+      --border-glow: rgba(56, 189, 248, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    /* 建築工程藍圖網格背景 */
+    .blueprint-bg {
+      background-color: #060e1f;
+      background-image:
+        radial-gradient(circle at 80% 15%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.10) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 投影片過場動畫 */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.45s;
+      overflow-y: auto;
+      padding: 1.25rem 1.25rem 5rem 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .slide {
+        padding: 2rem 4.5rem 5rem 3rem;
+      }
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 10;
+    }
+
+    /* 自訂捲軸 */
+    .slide::-webkit-scrollbar,
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slide::-webkit-scrollbar-track,
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    .slide::-webkit-scrollbar-thumb,
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    /* 動態進度條與長條圖動畫 */
+    .bar-fill {
+      transition: height 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.6s ease;
+    }
+
+    /* 閘門模擬動畫樣式 */
+    @keyframes waterPulse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .water-wave {
+      animation: waterPulse 2.6s ease-in-out infinite;
+    }
+
+    /* 導覽指示點 */
+    .nav-dot {
+      transition: all 0.3s ease;
+    }
+    .nav-dot.active {
+      height: 28px;
+      background-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+  </style>
+</head>
+<body class="blueprint-bg h-screen w-screen relative">
+
+  <!-- 頂部狀態列 -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 md:px-8 py-3 bg-slate-950/70 backdrop-blur-md border-b border-sky-500/20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-teal-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg shadow-sky-500/30">
+        防汛
+      </div>
+      <div class="hidden sm:block">
+        <span class="text-xs font-semibold tracking-wider text-sky-400 uppercase block">Community Flood Defense Assessment</span>
+        <span class="text-xs text-slate-300">高雄風災統計與地下室車道防水閘門建置評估</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span id="slideCounterTop" class="text-xs md:text-sm font-mono font-bold text-sky-300 bg-sky-950/80 border border-sky-500/30 px-3 py-1 rounded-full">
+        01 / 07
+      </span>
+      <button onclick="toggleFullscreen()" title="切換全螢幕" class="p-2 rounded-lg bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400 text-slate-200 transition flex items-center gap-1.5 text-xs">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden md:inline">全螢幕</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 右側垂直頁碼導覽列 -->
+  <aside class="fixed right-3 md:right-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-2.5 bg-slate-900/75 backdrop-blur-md p-2 rounded-full border border-sky-500/20">
+    <button onclick="goToSlide(0)" class="nav-dot active w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="1. 封面頁"></button>
+    <button onclick="goToSlide(1)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="2. 過去三年停班停課總覽"></button>
+    <button onclick="goToSlide(2)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="3. 高雄年度趨勢視覺化"></button>
+    <button onclick="goToSlide(3)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="4. 車道痛點與三大閘門"></button>
+    <button onclick="goToSlide(4)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="5. 三方案多維度比較矩陣"></button>
+    <button onclick="goToSlide(5)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="6. 互動式選型評估模擬器"></button>
+    <button onclick="goToSlide(6)" class="nav-dot w-2.5 h-2.5 rounded-full bg-slate-500 hover:bg-sky-300" title="7. 結論與管委會行動建議"></button>
+  </aside>
+
+  <!-- 主簡報容器 -->
+  <main id="slidesContainer" class="relative w-full h-full pt-14">
+
+    <!-- ========================================== -->
+    <!-- SLIDE 1: 封面頁 -->
+    <!-- ========================================== -->
+    <section class="slide active flex flex-col justify-center" data-index="0">
+      <div class="max-w-5xl mx-auto w-full my-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs md:text-sm font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+          建築防洪工程評估簡報 ｜ 2026 年度社區管委會專案
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white mb-5">
+          極端氣候下的社區防線：<br />
+          <span class="bg-gradient-to-r from-sky-400 via-teal-300 to-cyan-200 bg-clip-text text-transparent">
+            高雄近年風災統計與地下室車道防水閘門評估
+          </span>
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-300 font-medium max-w-3xl leading-relaxed mb-8">
+          2023–2026 停班停課數據分析 <span class="text-sky-400 font-bold mx-1">✕</span> 極少人力車道防洪方案選型
+        </p>
+
+        <!-- 快速結構導覽按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <button onclick="goToSlide(1)" class="glass-panel hover:border-sky-400 text-left p-4 rounded-2xl transition group">
+            <div class="text-xs font-bold text-sky-400 mb-1">PART 01 ｜ 災情數據</div>
+            <div class="text-base font-bold text-white group-hover:text-sky-300 flex items-center justify-between">
+              <span>2023–2026 風災與停課統計</span>
+              <span>→</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">高雄 8 次 / 15.5 天紀錄與極端降雨趨勢</p>
+          </button>
+
+          <button onclick="goToSlide(3)" class="glass-panel hover:border-teal-400 text-left p-4 rounded-2xl transition group">
+            <div class="text-xs font-bold text-teal-400 mb-1">PART 02 ｜ 設備選型</div>
+            <div class="text-base font-bold text-white group-hover:text-teal-300 flex items-center justify-between">
+              <span>三大主流車道防水閘門</span>
+              <span>→</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">0–2 人極少人力快速應變原理與規格對比</p>
+          </button>
+
+          <button onclick="goToSlide(5)" class="glass-panel hover:border-amber-400 text-left p-4 rounded-2xl transition group">
+            <div class="text-xs font-bold text-amber-400 mb-1">PART 03 ｜ 決策模擬</div>
+            <div class="text-base font-bold text-white group-hover:text-amber-300 flex items-center justify-between">
+              <span>社區專屬選型模擬器</span>
+              <span>→</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">依據車道寬度、夜班人力與預算即時評估</p>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800 text-xs sm:text-sm text-slate-400">
+          <div>簡報日期：2026 年 12 月 ｜ 適用對象：大樓管理委員會、物業管理團隊</div>
+          <button onclick="nextSlide()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 font-bold shadow-lg shadow-sky-500/25 transition flex items-center gap-2">
+            <span>開始簡報</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 2: 過去三年南部及高雄停班停課總覽 -->
+    <!-- ========================================== -->
+    <section class="slide" data-index="1">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-5 gap-3">
+          <div>
+            <span class="text-xs font-bold tracking-widest text-sky-400 uppercase">01 / DISASTER & CLOSURE OVERVIEW</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">過去三年南部及高雄停班停課總覽 (2023–2026)</h2>
+          </div>
+          <!-- 年份篩選按鈕 -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80" id="yearFilterGroup">
+            <button onclick="filterEvents('all')" data-year="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">全部 (8次)</button>
+            <button onclick="filterEvents('2023')" data-year="2023" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">2023 (3次)</button>
+            <button onclick="filterEvents('2024')" data-year="2024" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">2024 (3次)</button>
+            <button onclick="filterEvents('2025-2026')" data-year="2025-2026" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">2025–2026 (2次)</button>
+          </div>
+        </div>
+
+        <!-- KPI 關鍵數據卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 border-l-4 border-l-sky-400 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-sky-300 uppercase tracking-wider">南部地區整體（含台南、高雄、屏東）</div>
+              <div class="mt-1 flex items-baseline gap-3">
+                <span class="text-3xl sm:text-4xl font-black text-white">8 <span class="text-base font-bold text-slate-300">次事件</span></span>
+                <span class="text-slate-500">|</span>
+                <span class="text-3xl sm:text-4xl font-black text-sky-400">14 <span class="text-base font-bold text-slate-300">累積天數</span></span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5">涵蓋 6 場颱風警報與 2 場致災性西南氣流／低壓帶豪雨</p>
+            </div>
+            <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/30 items-center justify-center text-sky-400 font-black text-lg">
+              南區
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-400 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <span>高雄市單獨統計（重災與破紀錄區）</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">高風險指標</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-3">
+                <span class="text-3xl sm:text-4xl font-black text-white">8 <span class="text-base font-bold text-slate-300">次事件</span></span>
+                <span class="text-slate-500">|</span>
+                <span class="text-3xl sm:text-4xl font-black text-amber-400">15.5 <span class="text-base font-bold text-slate-300">累積天數</span></span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">含 <strong class="text-amber-300">山陀兒史無前例連放 4 天</strong>、凱米單日雨量破莫拉克紀錄</p>
+            </div>
+            <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 items-center justify-center text-amber-400 font-black text-lg">
+              高雄
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動式事件時間軸列表 -->
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/70">
+            <span class="text-xs font-bold text-slate-300">事件明細與高雄受災影響（點擊上方年份可篩選）</span>
+            <span id="eventCountLabel" class="text-xs text-sky-400 font-semibold">顯示全部 8 筆事件</span>
+          </div>
+          <div id="eventsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[42vh] overflow-y-auto custom-scroll pr-1">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 3: 數據視覺化與高雄年度趨勢分析 -->
+    <!-- ========================================== -->
+    <section class="slide" data-index="2">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="mb-5">
+          <span class="text-xs font-bold tracking-widest text-teal-400 uppercase">02 / ANNUAL TREND & RISK ANALYSIS</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">數據視覺化與高雄年度停班停課趨勢分析</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- 左側互動式雙指標長條圖 -->
+          <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">2023–2026 高雄市年度停班停課天數與事件次數</h3>
+                <p class="text-xs text-slate-400">將游標移至或點擊各年度長條可檢視詳細災情摘要</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-gradient-to-t from-sky-600 to-cyan-300 inline-block"></span>停課天數</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>事件次數</span>
+              </div>
+            </div>
+
+            <!-- SVG/CSS 互動圖表區 -->
+            <div class="relative h-64 sm:h-72 flex items-end justify-around pt-8 pb-2 px-2 sm:px-6 border-b border-slate-700/80 bg-slate-950/40 rounded-xl">
+              <!-- 水平參考線 -->
+              <div class="absolute inset-x-4 top-8 border-t border-dashed border-slate-800 text-[10px] text-slate-500 flex justify-between"><span>8 天 (峰值)</span></div>
+              <div class="absolute inset-x-4 top-1/2 border-t border-dashed border-slate-800 text-[10px] text-slate-500 flex justify-between"><span>4 天</span></div>
+
+              <!-- 2023 -->
+              <div onclick="selectChartYear(0)" onmouseenter="selectChartYear(0)" class="chart-col cursor-pointer flex flex-col items-center w-1/5 group z-10">
+                <span class="text-xs font-bold text-amber-300 mb-1 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/30">3 次</span>
+                <span class="text-sm font-black text-sky-300 mb-1.5">5.5 天</span>
+                <div class="w-10 sm:w-14 bg-gradient-to-t from-sky-700 to-sky-400 group-hover:from-sky-500 group-hover:to-cyan-300 rounded-t-xl transition-all duration-300 shadow-lg shadow-sky-500/20" style="height: 124px;"></div>
+                <span class="mt-2.5 text-xs sm:text-sm font-bold text-white">2023 年</span>
+              </div>
+
+              <!-- 2024 (峰值) -->
+              <div onclick="selectChartYear(1)" onmouseenter="selectChartYear(1)" class="chart-col cursor-pointer flex flex-col items-center w-1/5 group z-10">
+                <span class="text-xs font-bold text-amber-300 mb-1 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/30">3 次</span>
+                <span class="text-sm font-black text-amber-300 mb-1.5">8.0 天</span>
+                <div class="w-10 sm:w-14 bg-gradient-to-t from-amber-600 via-orange-400 to-amber-300 group-hover:brightness-110 rounded-t-xl transition-all duration-300 shadow-lg shadow-amber-500/30 relative" style="height: 180px;">
+                  <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-black bg-red-500 text-white px-1.5 py-0.5 rounded whitespace-nowrap">歷史峰值</span>
+                </div>
+                <span class="mt-2.5 text-xs sm:text-sm font-bold text-amber-300">2024 年</span>
+              </div>
+
+              <!-- 2025 -->
+              <div onclick="selectChartYear(2)" onmouseenter="selectChartYear(2)" class="chart-col cursor-pointer flex flex-col items-center w-1/5 group z-10">
+                <span class="text-xs font-bold text-teal-300 mb-1 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-400/30">1 次</span>
+                <span class="text-sm font-black text-teal-300 mb-1.5">2.0 天</span>
+                <div class="w-10 sm:w-14 bg-gradient-to-t from-teal-700 to-teal-400 group-hover:from-teal-500 group-hover:to-emerald-300 rounded-t-xl transition-all duration-300 shadow-lg shadow-teal-500/20" style="height: 48px;"></div>
+                <span class="mt-2.5 text-xs sm:text-sm font-bold text-white">2025 年</span>
+              </div>
+
+              <!-- 2026 -->
+              <div onclick="selectChartYear(3)" onmouseenter="selectChartYear(3)" class="chart-col cursor-pointer flex flex-col items-center w-1/5 group z-10">
+                <span class="text-xs font-bold text-teal-300 mb-1 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-400/30">1 次</span>
+                <span class="text-sm font-black text-teal-300 mb-1.5">2.0 天</span>
+                <div class="w-10 sm:w-14 bg-gradient-to-t from-teal-700 to-teal-400 group-hover:from-teal-500 group-hover:to-emerald-300 rounded-t-xl transition-all duration-300 shadow-lg shadow-teal-500/20" style="height: 48px;"></div>
+                <span class="mt-2.5 text-xs sm:text-sm font-bold text-white">2026 年</span>
+              </div>
+            </div>
+
+            <!-- 動態檢視面板 -->
+            <div id="chartDetailBox" class="mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-sky-500/30">
+              <!-- JS 填充 -->
+            </div>
+          </div>
+
+          <!-- 右側核心洞察卡片 -->
+          <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
+            <div class="glass-panel rounded-2xl p-5 border-l-4 border-l-red-400">
+              <div class="flex items-center gap-2 text-red-400 font-bold text-sm mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>關鍵風險轉變：從颱風轉向「突發強降雨」</span>
+              </div>
+              <p class="text-sm text-slate-200 leading-relaxed">
+                2025 與 2026 年雖無強烈颱風直接登陸高雄，但<strong>7 月西南氣流</strong>與 <strong>8 月低壓帶西南風</strong>均帶來「短延時強降雨」，迫使市府連續停班停課 2 天。
+              </p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 flex-1 flex flex-col justify-center">
+              <h4 class="text-base font-bold text-sky-300 mb-3">為何傳統「人力搬沙包」已無法應付？</h4>
+              <ul class="space-y-3 text-sm text-slate-300">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span><strong class="text-white">夜間與凌晨突襲：</strong>豪雨常在深夜驟降，社區夜班僅 1 名保全，根本無法在 15 分鐘內搬運數十個重達 20kg 的沙包。</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span><strong class="text-white">車道斜坡匯水極快：</strong>路面一旦積水超過人行道高度，水勢會沿車道斜坡直衝地下室，沙包縫隙滲水根本擋不住。</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span><strong class="text-white">災損成本極高：</strong>地下室一旦淹水，住戶車輛泡水、機電與發電機損毀，損失動輒數千萬元。</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 4: 大樓地下室車道防洪痛點與三大主流防水閘門總覽 -->
+    <!-- ========================================== -->
+    <section class="slide" data-index="3">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="mb-4">
+          <span class="text-xs font-bold tracking-widest text-sky-400 uppercase">03 / BASEMENT RAMP FLOODGATE SOLUTIONS</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">大樓地下室車道痛點與三大主流防水閘門總覽</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            大樓車道寬度通常達 <strong class="text-sky-300">3.5m – 6m 以上</strong>，且面臨斜坡匯水快、夜間人力吃緊挑戰。點擊下方卡片切換檢視三大「極少人力」主流方案：
+          </p>
+        </div>
+
+        <!-- 三大方案切換按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <button onclick="switchGateTab(0)" id="gateTab0" class="gate-tab active text-left p-3.5 rounded-xl border-2 border-sky-400 bg-sky-950/70 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-sky-400 text-slate-950">方案 A ｜ 全自動首選</span>
+              <span class="text-xs font-bold text-sky-300">0–1 人</span>
+            </div>
+            <div class="text-base font-extrabold text-white mt-1.5">電動油壓升降式／上掀式</div>
+            <div class="text-xs text-slate-300 mt-0.5">部署時間：30 秒 – 1 分鐘</div>
+          </button>
+
+          <button onclick="switchGateTab(1)" id="gateTab1" class="gate-tab text-left p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-teal-400/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-teal-500/20 text-teal-300">方案 B ｜ 高性價比</span>
+              <span class="text-xs font-bold text-teal-300">1–2 人</span>
+            </div>
+            <div class="text-base font-extrabold text-white mt-1.5">組合式鋁合金（附可拆式中柱）</div>
+            <div class="text-xs text-slate-300 mt-0.5">部署時間：5 – 10 分鐘</div>
+          </button>
+
+          <button onclick="switchGateTab(2)" id="gateTab2" class="gate-tab text-left p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-amber-400/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">方案 C ｜ 免搬運省力</span>
+              <span class="text-xs font-bold text-amber-300">1 人</span>
+            </div>
+            <div class="text-base font-extrabold text-white mt-1.5">電動下壓式／側拉摺疊式</div>
+            <div class="text-xs text-slate-300 mt-0.5">部署時間：1 – 2 分鐘</div>
+          </button>
+        </div>
+
+        <!-- 互動式運作原理 SVG 動態示意圖 + 詳細規格面板 -->
+        <div class="glass-panel rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 左側 SVG 動態示意區 -->
+          <div class="lg:col-span-6 bg-slate-950/80 rounded-xl border border-slate-800 p-4 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span id="svgDiagramTitle" class="text-xs font-bold text-sky-400">運作原理示意：電動油壓升降式</span>
+              <button onclick="toggleGateAnimation()" id="gateSimBtn" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">
+                切換狀態：已升起擋水
+              </button>
+            </div>
+
+            <!-- 動態 SVG 畫布 -->
+            <div id="gateSvgContainer" class="w-full h-52 sm:h-60 flex items-center justify-center">
+              <!-- JS 動態繪製 SVG -->
+            </div>
+          </div>
+
+          <!-- 右側文字說明區 -->
+          <div id="gateDetailContent" class="lg:col-span-6 space-y-4">
+            <!-- JS 動態填充 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 5: 極少人力需求下的三方案多維度規格比較矩陣 -->
+    <!-- ========================================== -->
+    <section class="slide" data-index="4">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-5 gap-3">
+          <div>
+            <span class="text-xs font-bold tracking-widest text-teal-400 uppercase">04 / MULTI-DIMENSIONAL COMPARISON</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">極少人力需求下的三方案多維度規格比較矩陣</h2>
+          </div>
+
+          <!-- 互動式高亮篩選器 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400">決策優先指標高亮：</span>
+            <button onclick="highlightMatrix('none')" data-hl="none" class="hl-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white transition">總覽檢視</button>
+            <button onclick="highlightMatrix('manpower')" data-hl="manpower" class="hl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 text-sky-300 hover:border-sky-400 transition">人力負擔最輕</button>
+            <button onclick="highlightMatrix('speed')" data-hl="speed" class="hl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 text-teal-300 hover:border-teal-400 transition">應變速度最快</button>
+            <button onclick="highlightMatrix('budget')" data-hl="budget" class="hl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 text-amber-300 hover:border-amber-400 transition">建置預算最省</button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl overflow-hidden border border-sky-500/25">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+              <thead>
+                <tr class="bg-slate-900/95 border-b border-slate-700 text-xs uppercase tracking-wider">
+                  <th class="p-4 text-slate-400 font-bold w-36">評估維度</th>
+                  <th id="col-0" class="p-4 text-sky-300 font-extrabold transition-colors">
+                    <div class="text-sm">方案 A：電動油壓升降式</div>
+                    <div class="text-[11px] font-normal text-slate-400">全自動 / 隱藏地溝式</div>
+                  </th>
+                  <th id="col-1" class="p-4 text-teal-300 font-extrabold transition-colors">
+                    <div class="text-sm">方案 B：組合式鋁合金</div>
+                    <div class="text-[11px] font-normal text-slate-400">輕量模組 / 附可拆式中柱</div>
+                  </th>
+                  <th id="col-2" class="p-4 text-amber-300 font-extrabold transition-colors">
+                    <div class="text-sm">方案 C：電動下壓／側拉式</div>
+                    <div class="text-[11px] font-normal text-slate-400">免搬運重物 / 軌道結構</div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-sm">
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">人力負擔需求</td>
+                  <td class="cell-0 p-4"><span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs">0–1 人（按鈕或自動感應）</span></td>
+                  <td class="cell-1 p-4"><span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 font-semibold text-xs">1–2 人（需手動依序插板）</span></td>
+                  <td class="cell-2 p-4"><span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-xs">1 人（按鈕下壓或單人拉出）</span></td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">部署應變時間</td>
+                  <td class="cell-0 p-4 font-bold text-sky-300">30 秒 – 1 分鐘（極快）</td>
+                  <td class="cell-1 p-4 text-slate-300">5 – 10 分鐘（視車道寬度）</td>
+                  <td class="cell-2 p-4 font-bold text-amber-300">1 – 2 分鐘（快速）</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">車道寬度適應性<br><span class="text-[11px] font-normal text-slate-400">(3.5m – 6m+)</span></td>
+                  <td class="cell-0 p-4 text-slate-200">可依車道寬度採單片或多片並聯油壓缸設計，無中柱障礙。</td>
+                  <td class="cell-1 p-4 text-slate-200"><strong class="text-teal-300">超過 4.5m 必須加裝可拆式中柱</strong>，抵抗高水位側向水壓。</td>
+                  <td class="cell-2 p-4 text-slate-200">側拉式超過 4.5m 建議採對開設計；下壓式需確認上方樑下淨高。</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">日常維護重點</td>
+                  <td class="cell-0 p-4 text-slate-300 text-xs">需定期清理地溝泥沙落葉、檢查油壓系統與備援電池。</td>
+                  <td class="cell-1 p-4 text-slate-300 text-xs">結構最單純，僅需定期檢查 EPDM 止水膠條彈性與地面預埋插槽清潔。</td>
+                  <td class="cell-2 p-4 text-slate-300 text-xs">需定期潤滑軌道、測試馬達與手動備援解鎖機構。</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">建置預算等級</td>
+                  <td class="cell-0 p-4 text-slate-300">$$$$（高，含地溝開挖與油壓機電）</td>
+                  <td class="cell-1 p-4 font-bold text-teal-300">$$（最省，性價比最高）</td>
+                  <td class="cell-2 p-4 text-slate-300">$$$（中高，免開挖深地溝）</td>
+                </tr>
+                <tr>
+                  <td class="p-4 font-bold text-slate-300 bg-slate-900/40">最適合社區類型</td>
+                  <td class="cell-0 p-4 text-xs text-sky-200">新建案、經費充足、夜間常僅 1 名保全之大型社區。</td>
+                  <td class="cell-1 p-4 text-xs text-teal-200">預算有限、設有 24H 雙班管理員之中古大樓改善案。</td>
+                  <td class="cell-2 p-4 text-xs text-amber-200">無法開挖地溝、但希望減輕管理員搬運體力負擔之社區。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 6: 互動式社區車道防水閘門選型評估模擬器 -->
+    <!-- ========================================== -->
+    <section class="slide" data-index="5">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="mb-4">
+          <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">05 / INTERACTIVE DECISION SIMULATOR</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">互動式社區車道防水閘門選型評估模擬器</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">請依貴社區實際條件點選下方三個參數，系統將即時運算最適合的防洪配置與施工驗收標準：</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- 左側控制面板 -->
+          <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-5">
+            <!-- 條件 1：車道寬度 -->
+            <div>
+              <label class="block text-xs font-bold text-sky-300 uppercase tracking-wider mb-2">
+                1. 地下室車道出入口寬度
+              </label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="updateSim('width', 'narrow')" id="sim-width-narrow" class="sim-opt active p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition">
+                  <div class="text-sm font-extrabold text-white">4.0 公尺以下</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">單車道標準出入口</div>
+                </button>
+                <button onclick="updateSim('width', 'wide')" id="sim-width-wide" class="sim-opt p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition">
+                  <div class="text-sm font-extrabold text-white">4.5 公尺以上</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">雙車道 / 大跨距出入口</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 條件 2：夜間人力 -->
+            <div>
+              <label class="block text-xs font-bold text-teal-300 uppercase tracking-wider mb-2">
+                2. 夜間與颱風夜物業人力狀況
+              </label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="updateSim('staff', 'tight')" id="sim-staff-tight" class="sim-opt active p-3 rounded-xl border-2 border-teal-400 bg-teal-500/20 text-left transition">
+                  <div class="text-sm font-extrabold text-white">僅 1 名夜班保全</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">人力吃緊 / 需秒級應變</div>
+                </button>
+                <button onclick="updateSim('staff', 'enough')" id="sim-staff-enough" class="sim-opt p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition">
+                  <div class="text-sm font-extrabold text-white">24H 充足物業人員</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">可支援 1–2 人組裝操作</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 條件 3：預算考量 -->
+            <div>
+              <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                3. 社區管委會建置預算考量
+              </label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="updateSim('budget', 'auto')" id="sim-budget-auto" class="sim-opt active p-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left transition">
+                  <div class="text-sm font-extrabold text-white">預算充足追求全自動</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">優先考量無人化與便利性</div>
+                </button>
+                <button onclick="updateSim('budget', 'value')" id="sim-budget-value" class="sim-opt p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition">
+                  <div class="text-sm font-extrabold text-white">追求高性價比控制預算</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">實用耐用、降低維護開銷</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 歷史淹水高度安全餘裕試算小工具 -->
+            <div class="pt-3 border-t border-slate-700/80">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-300">當地歷史最高淹水線設定：</span>
+                <span id="floodLevelDisplay" class="font-black text-sky-400">50 cm → 建議閘門高度 80 cm</span>
+              </div>
+              <input type="range" id="floodSlider" min="20" max="120" step="10" value="50" oninput="updateFloodHeight(this.value)" class="w-full accent-sky-400 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>20 cm</span>
+                <span>公式：歷史水位 + 30 cm 安全餘裕</span>
+                <span>120 cm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側即時運算推薦結果 -->
+          <div class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 border-2 border-sky-400/50 flex flex-col justify-between bg-gradient-to-br from-slate-900/90 to-sky-950/60">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+                  ✓ 系統即時評估推薦方案
+                </span>
+                <span id="simBadgeSpec" class="text-xs font-mono text-sky-300 bg-slate-950/70 px-3 py-1 rounded-lg border border-slate-700">
+                  部署時間：30秒–1分鐘 ｜ 人力：0–1人
+                </span>
+              </div>
+
+              <h3 id="simResultTitle" class="text-2xl sm:text-3xl font-black text-white mb-2">
+                電動油壓升降式防水閘門（連動水位感應）
+              </h3>
+              <p id="simResultDesc" class="text-sm text-slate-200 leading-relaxed mb-5">
+                針對夜間僅 1 名保全且預算充足的社區，電動油壓式可平時完全隱藏於車道地面，暴雨來襲時一鍵或自動感應升起，徹底免除深夜人力搬運風險。
+              </p>
+
+              <!-- 關鍵規格指標卡 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <div class="text-xs text-slate-400">建議最小擋水高度</div>
+                  <div id="simHeightBox" class="text-xl font-black text-amber-300 mt-0.5">80 cm（含 30cm 餘裕）</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">可抵禦車輛行經產生的波浪湧水</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                  <div class="text-xs text-slate-400">大跨距結構補強配置</div>
+                  <div id="simStructureBox" class="text-base font-extrabold text-teal-300 mt-1">雙油壓缸同步頂升機構</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">確保 4.5m 以上受水壓不變形</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 關鍵施工與驗收提醒 -->
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/35">
+              <div class="text-xs font-extrabold text-amber-300 mb-1.5 flex items-center gap-1.5">
+                <span>⚠️ 關鍵施工與驗收提醒（合約必列項目）</span>
+              </div>
+              <ul id="simChecklist" class="text-xs text-slate-200 space-y-1.5 list-disc list-inside">
+                <!-- JS 動態生成 -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 7: 結論與社區管委會行動建議 -->
+    <!-- ========================================== -->
+    <section class="slide flex flex-col justify-center" data-index="6">
+      <div class="max-w-5xl mx-auto w-full my-auto">
+        <div class="mb-6">
+          <span class="text-xs font-bold tracking-widest text-teal-400 uppercase">06 / CONCLUSION & ACTION PLAN</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">結論與社區管委會三大決策行動建議</h2>
+          <p class="text-sm text-slate-300 mt-2">面對高雄近年短延時強降雨與破紀錄風災常態化，提前建置高效能車道防洪系統是守護社區資產的最佳投資。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+          <!-- 原則 1 -->
+          <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-sky-400 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 font-black text-lg flex items-center justify-center mb-4">01</div>
+              <h3 class="text-lg font-extrabold text-white mb-2">以「深夜 1 人即可應變」為設計底線</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                風雨最劇烈往往發生在凌晨或假日。選型時應淘汰需多人搬運的傳統重型擋板，優先採用<strong>電動升降、側拉摺疊或輕量化模組閘門</strong>，確保單人 10 分鐘內完成封鎖。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-bold text-sky-400">
+              目標：黃金 10 分鐘內完成水密封鎖
+            </div>
+          </div>
+
+          <!-- 原則 2 -->
+          <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-teal-400 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 font-black text-lg flex items-center justify-center mb-4">02</div>
+              <h3 class="text-lg font-extrabold text-white mb-2">4.5m 以上寬車道務必確認結構抗水壓</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                大樓車道跨距大，受水壓面積成倍增加。若採組合式鋁合金，<strong>超過 4.5 公尺務必配置高強度可拆式中柱</strong>；且閘門高度應高於當地歷史淹水線 <strong>30 公分以上</strong>。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-bold text-teal-400">
+              標準：歷史淹水線 + 30 cm 安全餘裕
+            </div>
+          </div>
+
+          <!-- 原則 3 -->
+          <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-amber-400 flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 font-black text-lg flex items-center justify-center mb-4">03</div>
+              <h3 class="text-lg font-extrabold text-white mb-2">納入年度防汛演練與膠條／地溝保養</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                硬體建置完成後，應於每年 <strong>4 月汛期前</strong>排定物業實操演練（含斷電手動備援測試），並定期清理地面預埋槽泥沙、檢查 EPDM 防水膠條彈性。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-bold text-amber-400">
+              週期：每年汛期前至少一次實地測試
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部重新瀏覽與匯出摘要列 -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left">
+            <div class="text-base font-bold text-white">簡報結束 — 感謝各位委員與住戶代表聆聽</div>
+            <div class="text-xs text-slate-400 mt-0.5">可使用鍵盤左右方向鍵或下方按鈕隨時切換至任意章節進行討論</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="goToSlide(5)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-xs sm:text-sm font-bold transition">
+              返回選型模擬器
+            </button>
+            <button onclick="goToSlide(0)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-sky-500/25 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>重新瀏覽簡報</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部控制列 -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 px-4 md:px-8 py-2.5 bg-slate-950/85 backdrop-blur-md border-t border-slate-800/90 flex items-center justify-between">
+    <div class="text-xs text-slate-400 hidden sm:flex items-center gap-2">
+      <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-slate-300">←</kbd>
+      <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-slate-300">→</kbd>
+      <span>鍵盤方向鍵切換投影片</span>
+    </div>
+
+    <!-- 進度條 -->
+    <div class="flex-1 max-w-xs mx-4 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+      <div id="bottomProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-teal-400 transition-all duration-300" style="width: 14.28%;"></div>
+    </div>
+
+    <!-- 上一頁 / 下一頁按鈕 -->
+    <div class="flex items-center gap-2">
+      <button onclick="prevSlide()" id="prevBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white text-xs font-bold border border-slate-700 transition flex items-center gap-1">
+        <span>← 上一頁</span>
+      </button>
+      <button onclick="nextSlide()" id="nextBtn" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold transition flex items-center gap-1">
+        <span>下一頁 →</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. 投影片導覽核心邏輯
+    // ==========================================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const navDots = document.querySelectorAll('.nav-dot');
+    const totalSlides = slides.length;
+
+    function updateSlideUI() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+          slide.scrollTop = 0;
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      navDots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+
+      document.getElementById('slideCounterTop').textContent =
+        `${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+
+      const progressPct = ((currentSlide + 1) / totalSlides) * 100;
+      document.getElementById('bottomProgressBar').style.width = `${progressPct}%`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlideUI();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlideUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlideUI();
+      }
+    }
+
+    // 鍵盤左右鍵切換
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+
+    // 全螢幕切換
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // ==========================================
+    // 2. Slide 2: 2023-2026 事件數據與年份篩選
+    // ==========================================
+    const disasterEvents = [
+      {
+        year: '2023',
+        group: '2023',
+        date: '2023/07/26 – 07/28',
+        name: '杜蘇芮颱風',
+        days: '2 天',
+        type: '強烈陣風與豪雨',
+        impact: '南南西風轉入後夜間風雨大增，南部多處路樹倒塌與電力中斷，連放 2 天。',
+        highlight: false
+      },
+      {
+        year: '2023',
+        group: '2023',
+        date: '2023/09/03 – 09/04',
+        name: '海葵颱風',
+        days: '2 天',
+        type: '颱風登陸穿過南部',
+        impact: '颱風穿過南部造成高雄、台南、屏東多處市區低窪地點積淹水，連放 2 天。',
+        highlight: false
+      },
+      {
+        year: '2023',
+        group: '2023',
+        date: '2023/10/04晚 – 10/05',
+        name: '小犬颱風',
+        days: '1.5 天',
+        type: '強風豪雨襲擊',
+        impact: '4 日晚間起風雨達標，高雄預防性停班停課 1.5 天。',
+        highlight: false
+      },
+      {
+        year: '2024',
+        group: '2024',
+        date: '2024/07/24 – 07/26',
+        name: '凱米颱風',
+        days: '3 天',
+        type: '超大豪雨（破莫拉克紀錄）',
+        impact: '環流與西南氣流交會，高雄山區單日雨量破千毫米超越莫拉克，典寶溪與市區多處大淹水。',
+        highlight: true
+      },
+      {
+        year: '2024',
+        group: '2024',
+        date: '2024/10/01 – 10/04',
+        name: '山陀兒颱風（小港登陸）',
+        days: '4 天',
+        type: '17 級強陣風＋災後重建',
+        impact: '史無前例連續 4 天停班停課！高雄首當其衝受 17 級強風重創，樹倒逾萬株、多處停水電。',
+        highlight: true
+      },
+      {
+        year: '2024',
+        group: '2024',
+        date: '2024/10/31',
+        name: '康芮颱風',
+        days: '1 天',
+        type: '強颱直撲全台',
+        impact: '暴風圈涵蓋全台，高雄風雨達標停班停課 1 天。',
+        highlight: false
+      },
+      {
+        year: '2025',
+        group: '2025-2026',
+        date: '2025/07/28 – 07/29',
+        name: '7 月強烈西南氣流豪雨',
+        days: '2 天',
+        type: '短延時強降雨',
+        impact: '非颱風警報但雨勢猛烈，高屏山區與平地皆達大豪雨標準，高雄連續 2 天停班停課。',
+        highlight: false
+      },
+      {
+        year: '2026',
+        group: '2025-2026',
+        date: '2026/08/23 – 08/24',
+        name: '8 月低壓帶暨西南風豪雨',
+        days: '2 天',
+        type: '低壓帶持續性大豪雨',
+        impact: '低壓帶配合強烈西南風引發致災性豪雨威脅，高雄、台南、屏東連續停班停課 2 天。',
+        highlight: false
+      }
+    ];
+
+    function filterEvents(group) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isMatch = btn.dataset.year === group;
+        btn.classList.toggle('bg-sky-500', isMatch);
+        btn.classList.toggle('text-slate-950', isMatch);
+        btn.classList.toggle('text-slate-300', !isMatch);
+      });
+
+      const filtered = group === 'all'
+        ? disasterEvents
+        : disasterEvents.filter(item => item.group === group);
+
+      document.getElementById('eventCountLabel').textContent = `顯示 ${filtered.length} 筆事件`;
+
+      const container = document.getElementById('eventsList');
+      container.innerHTML = filtered.map(ev => `
+        <div class="p-3.5 rounded-xl border ${ev.highlight ? 'bg-amber-500/10 border-amber-400/50' : 'bg-slate-900/75 border-slate-800'} flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-mono text-sky-400">${ev.date}</span>
+              <span class="px-2 py-0.5 rounded text-xs font-extrabold ${ev.highlight ? 'bg-amber-400 text-slate-950' : 'bg-sky-500/20 text-sky-300'}">
+                高雄放 ${ev.days}
+              </span>
+            </div>
+            <div class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span>${ev.name}</span>
+              ${ev.highlight ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-500/80 text-white">重大紀錄</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${ev.impact}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 3. Slide 3: 年度圖表互動摘要
+    // ==========================================
+    const chartYearDetails = [
+      {
+        title: '2023 年：颱風密集侵襲南台灣（3 次事件 / 累積 5.5 天）',
+        desc: '杜蘇芮（2天）、海葵（2天）、小犬（1.5天）接連影響。特徵為夜間風雨突然增強，造成多處低窪地區積水與電力中斷。'
+      },
+      {
+        title: '2024 年：破紀錄災情峰值年（3 次事件 / 累積 8.0 天）',
+        desc: '凱米颱風帶來超越莫拉克等級的超大豪雨（3天）；山陀兒颱風於高雄小港登陸並帶來 17 級陣風，創下連續 4 天停班停課歷史紀錄；加上康芮颱風（1天）。'
+      },
+      {
+        title: '2025 年：西南氣流突發強降雨（1 次事件 / 累積 2.0 天）',
+        desc: '7 月底受強烈西南氣流影響，短延時強降雨迅速超過市區排水負荷，高雄市連續停班停課 2 天。'
+      },
+      {
+        title: '2026 年：低壓帶西南風豪雨（1 次事件 / 累積 2.0 天）',
+        desc: '8 月下旬低壓帶配合強烈西南風，帶來持續性致災豪雨威脅，南台灣連續停班停課 2 天進行防災應變。'
+      }
+    ];
+
+    function selectChartYear(idx) {
+      const data = chartYearDetails[idx];
+      document.getElementById('chartDetailBox').innerHTML = `
+        <div class="text-xs sm:text-sm font-extrabold text-sky-300 mb-1">${data.title}</div>
+        <p class="text-xs text-slate-300 leading-relaxed">${data.desc}</p>
+      `;
+    }
+
+    // ==========================================
+    // 4. Slide 4: 三大防水閘門互動切換與 SVG 動畫
+    // ==========================================
+    let activeGateIndex = 0;
+    let isGateDeployed = true;
+
+    const gateSpecs = [
+      {
+        title: '方案 A：電動油壓升降式／上掀式防水閘門',
+        svgTitle: '運作原理示意：電動油壓升降式（隱藏於地面）',
+        badge: '0–1 人操作 ｜ 30 秒 – 1 分鐘完成',
+        summary: '平時完全隱藏埋設於車道地表，不影響車輛進出與底盤高度；暴雨時可一鍵啟動或連動水位感應器自動升起擋水。',
+        pros: ['無人化極致省力，徹底解決深夜保全人力不足問題', '無需儲藏空間搬運擋水板，應變速度最快（30秒內）'],
+        cons: ['建置預算最高（需開挖地溝與配置油壓機電）', '需定期清理地溝泥沙與保養油壓封條']
+      },
+      {
+        title: '方案 B：組合式鋁合金防水閘門（附可拆式中柱）',
+        svgTitle: '運作原理示意：組合式鋁合金（附可拆式中柱）',
+        badge: '1–2 人操作 ｜ 5 – 10 分鐘完成',
+        summary: '採用空心強化輕量鋁合金擋水板，由下而上逐層插入溝槽，最後轉緊頂部迫緊螺桿壓縮膠條密封。超過 4.5m 車道配備可拆式中柱。',
+        pros: ['技術成熟、建置成本適中，社區接受度與性價比最高', '無複雜機電元件，日常維護最簡單耐用'],
+        cons: ['颱風夜仍需安排 1–2 名人員手動搬運與組裝', '平時需於車道旁牆面設置專用擋板收納架']
+      },
+      {
+        title: '方案 C：電動下壓式／側拉摺疊式防水閘門',
+        svgTitle: '運作原理示意：電動下壓 / 側拉摺疊式（免搬運）',
+        badge: '1 人操作 ｜ 1 – 2 分鐘完成',
+        summary: '閘門平時收納於車道上方天花板（下壓式）或側邊牆面（側拉摺疊式），警報時透過馬達降下或單人拉出扣鎖即完成水密封鎖。',
+        pros: ['完全免除人工抬舉搬運重物，對年長管理員極友善', '無需像油壓式開挖深地溝，排水維護較容易'],
+        cons: ['需確認車道上方樑下淨高或側牆有足夠收納空間', '軌道與機械結構需定期潤滑保養']
+      }
+    ];
+
+    function renderGateSVG() {
+      const container = document.getElementById('gateSvgContainer');
+      const btn = document.getElementById('gateSimBtn');
+      btn.textContent = isGateDeployed ? '狀態：已部署擋水（點擊模擬收納）' : '狀態：平時收納通行（點擊模擬部署）';
+      btn.className = isGateDeployed
+        ? 'px-3 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-extrabold transition'
+        : 'px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold transition';
+
+      if (activeGateIndex === 0) {
+        // 方案 A：油壓升降式 SVG
+        const plateY = isGateDeployed ? 65 : 148;
+        const plateH = isGateDeployed ? 85 : 6;
+        container.innerHTML = `
+          <svg viewBox="0 0 400 200" class="w-full h-full max-w-md">
+            <!-- 車道地面 -->
+            <rect x="20" y="150" width="360" height="35" fill="#1e293b" rx="4"/>
+            <text x="310" y="172" fill="#94a3b8" font-size="11" font-weight="bold">地下室車道</text>
+            <!-- 地溝槽 -->
+            <rect x="175" y="148" width="50" height="32" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <!-- 積水水位 (僅在部署時顯示阻擋效果) -->
+            ${isGateDeployed ? `
+              <path d="M20,95 Q60,90 100,95 T185,95 L185,150 L20,150 Z" fill="rgba(56, 189, 248, 0.35)" class="water-wave"/>
+              <text x="45" y="128" fill="#7dd3fc" font-size="12" font-weight="bold">外部積水被阻隔</text>
+            ` : `
+              <text x="145" y="135" fill="#34d399" font-size="12" font-weight="bold">車輛無障礙通行</text>
+            `}
+            <!-- 油壓缸與升降擋水板 -->
+            <rect x="195" y="${plateY + 10}" width="10" height="${150 - plateY}" fill="#94a3b8"/>
+            <rect x="185" y="${plateY}" width="30" height="${plateH}" fill="#38bdf8" rx="3" style="transition: all 0.5s ease;"/>
+            <!-- 感應器 -->
+            <circle cx="155" cy="145" r="5" fill="${isGateDeployed ? '#f59e0b' : '#475569'}"/>
+            <text x="95" y="143" fill="#fbbf24" font-size="10">水位感應器</text>
+          </svg>
+        `;
+      } else if (activeGateIndex === 1) {
+        // 方案 B：組合式鋁合金（正面視角含中柱）
+        container.innerHTML = `
+          <svg viewBox="0 0 400 200" class="w-full h-full max-w-md">
+            <!-- 左右邊柱 -->
+            <rect x="40" y="40" width="14" height="125" fill="#64748b" rx="2"/>
+            <rect x="346" y="40" width="14" height="125" fill="#64748b" rx="2"/>
+            <!-- 地面 -->
+            <rect x="20" y="165" width="360" height="20" fill="#1e293b" rx="3"/>
+            ${isGateDeployed ? `
+              <!-- 左側 4 片鋁板 -->
+              <rect x="54" y="142" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="54" y="120" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="54" y="98" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="54" y="76" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <!-- 右側 4 片鋁板 -->
+              <rect x="207" y="142" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="207" y="120" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="207" y="98" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="207" y="76" width="139" height="21" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.5"/>
+              <!-- 可拆式中柱 -->
+              <rect x="193" y="45" width="14" height="120" fill="#fbbf24" rx="2"/>
+              <text x="165" y="34" fill="#fbbf24" font-size="11" font-weight="bold">可拆式強化中柱</text>
+              <!-- 頂部壓緊螺桿 -->
+              <rect x="42" y="30" width="10" height="10" fill="#38bdf8"/>
+              <rect x="348" y="30" width="10" height="10" fill="#38bdf8"/>
+            ` : `
+              <text x="125" y="110" fill="#94a3b8" font-size="13" font-weight="bold">中柱與鋁板收納於側牆置放架</text>
+              <text x="145" y="132" fill="#34d399" font-size="12">車道 4.5m+ 全寬暢通</text>
+            `}
+          </svg>
+        `;
+      } else {
+        // 方案 C：電動下壓 / 側拉式
+        const shutterH = isGateDeployed ? 105 : 18;
+        container.innerHTML = `
+          <svg viewBox="0 0 400 200" class="w-full h-full max-w-md">
+            <!-- 上方門楣收納箱 -->
+            <rect x="45" y="25" width="310" height="24" fill="#334155" stroke="#fbbf24" stroke-width="1.5" rx="4"/>
+            <text x="145" y="41" fill="#fde68a" font-size="11" font-weight="bold">上方天花板收納箱 / 側牆槽</text>
+            <!-- 兩側導軌 -->
+            <rect x="52" y="49" width="10" height="115" fill="#475569"/>
+            <rect x="338" y="49" width="10" height="115" fill="#475569"/>
+            <!-- 地面 -->
+            <rect x="20" y="164" width="360" height="20" fill="#1e293b" rx="3"/>
+            <!-- 下壓閘門本體 -->
+            <rect x="62" y="49" width="276" height="${shutterH}" fill="rgba(251, 191, 36, 0.85)" rx="2" style="transition: all 0.5s ease;"/>
+            ${isGateDeployed ? `
+              <text x="135" y="110" fill="#0f172a" font-size="13" font-weight="900">一鍵下壓水密封鎖完成</text>
+            ` : `
+              <text x="135" y="115" fill="#34d399" font-size="13" font-weight="bold">免搬運重物，平時收納於上方</text>
+            `}
+          </svg>
+        `;
+      }
+    }
+
+    function toggleGateAnimation() {
+      isGateDeployed = !isGateDeployed;
+      renderGateSVG();
+    }
+
+    function switchGateTab(index) {
+      activeGateIndex = index;
+      isGateDeployed = true;
+
+      document.querySelectorAll('.gate-tab').forEach((tab, idx) => {
+        if (idx === index) {
+          tab.className = 'gate-tab active text-left p-3.5 rounded-xl border-2 border-sky-400 bg-sky-950/70 transition';
+        } else {
+          tab.className = 'gate-tab text-left p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-slate-500 transition';
+        }
+      });
+
+      const spec = gateSpecs[index];
+      document.getElementById('svgDiagramTitle').textContent = spec.svgTitle;
+      document.getElementById('gateDetailContent').innerHTML = `
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold mb-2">${spec.badge}</span>
+          <h3 class="text-xl font-extrabold text-white">${spec.title}</h3>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">${spec.summary}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30">
+            <div class="text-xs font-extrabold text-emerald-400 mb-1.5">✓ 核心優勢</div>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              ${spec.pros.map(p => `<li>• ${p}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30">
+            <div class="text-xs font-extrabold text-amber-400 mb-1.5">! 評估注意事項</div>
+            <ul class="text-xs text-slate-200 space-y-1.5">
+              ${spec.cons.map(c => `<li>• ${c}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+
+      renderGateSVG();
+    }
+
+    // ==========================================
+    // 5. Slide 5: 比較矩陣高亮邏輯
+    // ==========================================
+    function highlightMatrix(type) {
+      document.querySelectorAll('.hl-btn').forEach(btn => {
+        const active = btn.dataset.hl === type;
+        btn.classList.toggle('bg-sky-500', active && type !== 'none');
+        btn.classList.toggle('text-slate-950', active && type !== 'none');
+        btn.classList.toggle('bg-slate-700', active && type === 'none');
+      });
+
+      // 重置所有欄位樣式
+      [0, 1, 2].forEach(colIdx => {
+        document.getElementById(`col-${colIdx}`).classList.remove('bg-sky-500/20', 'bg-teal-500/20', 'bg-amber-500/20');
+        document.querySelectorAll(`.cell-${colIdx}`).forEach(cell => {
+          cell.classList.remove('bg-sky-500/10', 'bg-teal-500/10', 'bg-amber-500/10');
+        });
+      });
+
+      if (type === 'manpower') {
+        // 方案 A (0人) 與 方案 C (1人)
+        document.getElementById('col-0').classList.add('bg-sky-500/20');
+        document.querySelectorAll('.cell-0').forEach(c => c.classList.add('bg-sky-500/10'));
+        document.getElementById('col-2').classList.add('bg-amber-500/20');
+        document.querySelectorAll('.cell-2').forEach(c => c.classList.add('bg-amber-500/10'));
+      } else if (type === 'speed') {
+        // 方案 A (30秒-1分)
+        document.getElementById('col-0').classList.add('bg-sky-500/20');
+        document.querySelectorAll('.cell-0').forEach(c => c.classList.add('bg-sky-500/10'));
+      } else if (type === 'budget') {
+        // 方案 B (組合式性價比最高)
+        document.getElementById('col-1').classList.add('bg-teal-500/20');
+        document.querySelectorAll('.cell-1').forEach(c => c.classList.add('bg-teal-500/10'));
+      }
+    }
+
+    // ==========================================
+    // 6. Slide 6: 互動式社區選型評估模擬器
+    // ==========================================
+    const simState = {
+      width: 'narrow', // narrow (<=4m) | wide (>=4.5m)
+      staff: 'tight',  // tight (1 night guard) | enough (24H staff)
+      budget: 'auto',  // auto | value
+      floodLevel: 50
+    };
+
+    function updateSim(key, value) {
+      simState[key] = value;
+
+      // 更新按鈕樣式
+      document.querySelectorAll(`[id^="sim-${key}-"]`).forEach(btn => {
+        const isSelected = btn.id === `sim-${key}-${value}`;
+        if (isSelected) {
+          btn.className = 'sim-opt active p-3 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-left transition';
+        } else {
+          btn.className = 'sim-opt p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition hover:border-slate-500';
+        }
+      });
+
+      computeSimResult();
+    }
+
+    function updateFloodHeight(val) {
+      simState.floodLevel = parseInt(val, 10);
+      const recHeight = simState.floodLevel + 30;
+      document.getElementById('floodLevelDisplay').textContent =
+        `${simState.floodLevel} cm → 建議閘門高度 ${recHeight} cm`;
+      document.getElementById('simHeightBox').textContent =
+        `${recHeight} cm（含 30cm 餘裕）`;
+    }
+
+    function computeSimResult() {
+      const { width, staff, budget, floodLevel } = simState;
+      const recHeight = floodLevel + 30;
+
+      let title = '';
+      let badge = '';
+      let desc = '';
+      let structure = '';
+      let checklist = [];
+
+      if (budget === 'auto') {
+        if (width === 'wide') {
+          title = '電動油壓升降式防水閘門（雙缸同步＋水位感應）';
+          badge = '部署時間：30秒–1分鐘 ｜ 人力：0–1人';
+          desc = '針對 4.5 公尺以上雙車道且追求無人化應變之社區，建議採用並聯雙油壓缸升降設計，無需中柱即可承受大跨距水壓，暴雨深夜全自動升起。';
+          structure = '並聯雙油壓缸＋防夾安全光柵';
+          checklist = [
+            '地溝需連接獨立高揚程排水泵，防止泥沙淤積堵塞。',
+            '必須配置 UPS 不斷電備援電池，確保停電仍可正常升降。',
+            '車道入口需加裝警示紅綠燈與蜂鳴器，確保人車淨空。'
+          ];
+        } else {
+          title = '電動油壓升降式／上掀式防水閘門';
+          badge = '部署時間：30秒–1分鐘 ｜ 人力：0–1人';
+          desc = '單車道出入口空間精簡，電動油壓式平時完全隱藏於地面，夜間僅 1 名保全亦能一鍵或全自動完成防洪封鎖。';
+          structure = '單組重型油壓頂升機構';
+          checklist = [
+            '驗收時需實測斷電狀態下的手動洩壓／操作流程。',
+            '每季安排一次地溝清淤與橡膠止水條潤滑保養。',
+            `閘門升起後有效擋水高度須達 ${recHeight} cm 以上。`
+          ];
+        }
+      } else {
+        // budget === 'value' (追求高性價比)
+        if (staff === 'tight') {
+          title = '側拉摺疊式 / 輕量化組合式鋁合金防水閘門';
+          badge = '部署時間：1–5 分鐘 ｜ 人力：1 人即可';
+          desc = '考量預算控制且夜間人力吃緊，建議優先選用「側拉摺疊式」（單人拉出即鎖定、免搬運），或配置輕量化鋁合金模組並將收納架設於警衛室旁 5 公尺內。';
+          structure = width === 'wide' ? '對開式結構 / 附可拆式強化中柱' : '高強度邊柱＋頂部快速迫緊螺桿';
+          checklist = [
+            '擋水板單片重量應控制在 12kg 以下，確保單人可輕鬆操作。',
+            width === 'wide' ? '車道寬度超過 4.5m，合約務必載明配置「可拆式強化中柱」。' : '地面預埋不鏽鋼溝槽需附防塵蓋板，避免輪胎輾壓變形。',
+            '每年 4 月汛期前務必讓夜班保全實地演練計時。'
+          ];
+        } else {
+          title = '組合式鋁合金防水閘門（性價比最高首選）';
+          badge = '部署時間：5–10 分鐘 ｜ 人力：1–2 人';
+          desc = '貴社區具備 24H 充足物業人力，採用組合式鋁合金閘門最經濟耐用、無複雜機電保養負擔，颱風警報發布時由 2 名人員協作即可迅速完成。';
+          structure = width === 'wide' ? '必備「可拆式強化中柱」＋雙側迫緊' : '標準雙邊柱＋EPDM 高彈性止水膠條';
+          checklist = [
+            width === 'wide' ? '跨距達 4.5m 以上，中柱底部固定座須深植結構混凝土層。' : '確認側邊牆面擁有足夠空間安裝專用壁掛收納架。',
+            '要求廠商提供第三方實驗室水密性測試報告（滲水量需符合國家標準）。',
+            `總疊板高度應規劃至少 ${recHeight} cm（高於歷史淹水線 30cm）。`
+          ];
+        }
+      }
+
+      document.getElementById('simResultTitle').textContent = title;
+      document.getElementById('simBadgeSpec').textContent = badge;
+      document.getElementById('simResultDesc').textContent = desc;
+      document.getElementById('simStructureBox').textContent = structure;
+      document.getElementById('simHeightBox').textContent = `${recHeight} cm（含 30cm 餘裕）`;
+      document.getElementById('simChecklist').innerHTML = checklist.map(item => `<li>${item}</li>`).join('');
+    }
+
+    // ==========================================
+    // 7. 初始化所有互動元件
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSlideUI();
+      filterEvents('all');
+      selectChartYear(1); // 預設顯示 2024 峰值說明
+      switchGateTab(0);
+      computeSimResult();
+    });
+  </script>
+</body>
+</html>
